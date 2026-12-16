@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Italian Box — QR Code & Table Standee Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --plum-950: #1b0914;
+      --plum-900: #2b1020;
+      --cream: #fbf8f4;
+      --border: #e7ddd3;
+      --text: #1f161b;
+      --muted: #6c5b65;
+      --green: #14532d;
+      --red: #c81e1e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: var(--plum-900);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .back-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    .layout {
+      max-width: 1060px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 860px) {
+      .layout {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(43, 16, 32, 0.06);
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--plum-900);
+    }
+
+    .panel p.sub {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--plum-900);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--plum-900);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+    }
+
+    .url-preview {
+      background: #faf7f4;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      word-break: break-all;
+      color: var(--plum-900);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .btn-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--plum-900); color: #fff; grid-column: 1 / -1; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #faf7f4; color: var(--plum-900); border: 1.5px solid var(--border); }
+
+    .steps-box {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .steps-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--plum-900);
+    }
+
+    .steps-box ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Printable Standee Card Preview */
+    .standee-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .standee {
+      width: 100%;
+      max-width: 390px;
+      background: radial-gradient(circle at top, #461935 0%, var(--plum-900) 60%, var(--plum-950) 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(27, 9, 20, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .standee-tricolor {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--green) 33.3%, #fff 33.3%, #fff 66.6%, var(--red) 66.6%);
+    }
+
+    .standee-logo-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: inline-block;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .standee-logo-box img {
+      height: 78px;
+      width: auto;
+      display: block;
+    }
+
+    .standee-title {
+      margin: 0 0 4px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.02em;
+    }
+
+    .standee-sub {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: #f3d5e5;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .standee-table-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .qr-frame {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      display: inline-block;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .qr-frame canvas {
+      display: block;
+      width: 210px;
+      height: 210px;
+    }
+
+    .standee-cta {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+      color: #fde68a;
+    }
+
+    .standee-steps {
+      font-size: 0.8rem;
+      color: #f7eaf1;
+      margin: 0 0 14px;
+    }
+
+    .standee-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: #ead3e0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .panel-controls { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .standee { box-shadow: none; margin: 20px auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>📱 The Italian Box — QR Code & Table Standee Studio</h1>
+    <a class="back-link" href="index.html">← Preview Customer Menu</a>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel-controls">
+      <h2>Create Your Scannable Menu QR Code</h2>
+      <p class="sub">Generate a ready-to-print QR standee that opens your digital menu and sends customer orders directly to WhatsApp <strong>+91 9011965001</strong>.</p>
+
+      <div class="warn-box" id="localWarning" style="display:none;">
+        <strong>Heads up:</strong> You are viewing this file locally. Before printing QR codes for customers, host this folder online (e.g., drag & drop the folder onto <strong>Netlify Drop</strong> or <strong>Vercel</strong>) and paste your live <code>https://...</code> URL below!
+      </div>
+
+      <div class="field">
+        <label for="menuUrlInput">Your Live Menu Website URL</label>
+        <input id="menuUrlInput" type="url" placeholder="https://the-italian-box.netlify.app" />
+        <div class="hint">Customers' phone cameras will open this link when they scan the QR code.</div>
+      </div>
+
+      <div class="field">
+        <label for="tableInput">Table Number / Label (Optional)</label>
+        <input id="tableInput" type="text" placeholder="e.g. 1, 2, 5 or Takeaway Counter (leave blank for general menu)" />
+        <div class="hint">If set (e.g., <code>4</code>), the QR automatically tags orders with <strong>Table 4</strong> on WhatsApp.</div>
+      </div>
+
+      <div class="url-preview" id="encodedUrlPreview"></div>
+
+      <div class="btn-grid">
+        <button type="button" class="btn btn-primary" id="downloadPosterBtn">⬇️ Download Printable Branded Poster (PNG)</button>
+        <button type="button" class="btn btn-green" id="downloadQrPngBtn">Download QR Only (PNG)</button>
+        <button type="button" class="btn btn-outline" id="downloadQrSvgBtn">Download QR Only (SVG)</button>
+        <button type="button" class="btn btn-outline" style="grid-column: 1 / -1;" onclick="window.print()">🖨️ Print Table Standee</button>
+      </div>
+
+      <div class="steps-box">
+        <h3>Quick Launch Steps (Free Hosting):</h3>
+        <ol>
+          <li>Take the <code>the-italian-box</code> folder and drag-and-drop it onto <strong>app.netlify.com/drop</strong> (or host on GitHub Pages / Cloudflare Pages / Vercel).</li>
+          <li>Copy the live <code>https://...</code> link you receive and paste it into <strong>Your Live Menu Website URL</strong> above.</li>
+          <li>Download the <strong>Printable Branded Poster (PNG)</strong> for each table (or one general QR for your counter) and print it!</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="standee-wrap">
+      <div class="standee" id="standeeCard">
+        <div class="standee-tricolor"></div>
+        <div class="standee-logo-box">
+          <img src="assets/logo.png" alt="The Italian Box Logo" id="standeeLogoImg" />
+        </div>
+        <h2 class="standee-title">SCAN TO ORDER</h2>
+        <p class="standee-sub">Digital Menu • Instant WhatsApp Order</p>
+        <div class="standee-table-badge" id="standeeTableBadge" style="display:none;"></div>
+        <div>
+          <div class="qr-frame">
+            <canvas id="qrCanvas" width="210" height="210"></canvas>
+          </div>
+        </div>
+        <p class="standee-cta">🍕 PIZZA • PASTA • COMBOS • MOJITOS</p>
+        <p class="standee-steps">1. Scan QR &nbsp;•&nbsp; 2. Pick Items &nbsp;•&nbsp; 3. Enter Name & Send on WhatsApp</p>
+        <div class="standee-footer">
+          <strong>THE ITALIAN BOX</strong> — Feel The Italian Magic!<br />
+          WhatsApp & Party Orders: <strong>9011965001</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/qrcode.js"></script>
+  <script>
+    (function () {
+      const menuUrlInput = document.getElementById("menuUrlInput");
+      const tableInput = document.getElementById("tableInput");
+      const encodedUrlPreview = document.getElementById("encodedUrlPreview");
+      const standeeTableBadge = document.getElementById("standeeTableBadge");
+      const qrCanvas = document.getElementById("qrCanvas");
+      const localWarning = document.getElementById("localWarning");
+
+      // Detect live URL if hosted via http(s)
+      const isHosted = location.protocol === "http:" || location.protocol === "https:";
+      const isLocalhost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!isHosted || isLocalhost) {
+        localWarning.style.display = "block";
+        menuUrlInput.value = "https://the-italian-box.netlify.app";
+      } else {
+        const base = location.href.replace(/qr-generator\.html.*$/i, "index.html");
+        menuUrlInput.value = base;
+      }
+
+      function getTargetUrl() {
+        let base = (menuUrlInput.value || "").trim() || "https://the-italian-box.netlify.app";
+        const tableVal = (tableInput.value || "").trim();
+        if (!tableVal) return base;
+        const sep = base.includes("?") ? "&" : "?";
+        return base + sep + "table=" + encodeURIComponent(tableVal);
+      }
+
+      function renderQR() {
+        const targetUrl = getTargetUrl();
+        const tableVal = (tableInput.value || "").trim();
+        encodedUrlPreview.textContent = "QR opens: " + targetUrl;
+
+        if (tableVal) {
+          standeeTableBadge.textContent = /^\d+$/.test(tableVal)
+            ? "🪑 TABLE " + tableVal
+            : "📍 " + tableVal.toUpperCase();
+          standeeTableBadge.style.display = "inline-block";
+        } else {
+          standeeTableBadge.style.display = "none";
+        }
+
+        try {
+          window.SimpleQR.drawToCanvas(qrCanvas, targetUrl, {
+            size: 420,
+            margin: 3,
+            darkColor: "#1B0914",
+            lightColor: "#FFFFFF",
+            ecLevel: "M"
+          });
+        } catch (err) {
+          encodedUrlPreview.textContent = "Error: " + err.message;
+        }
+      }
+
+      menuUrlInput.addEventListener("input", renderQR);
+      tableInput.addEventListener("input", renderQR);
+
+      document.getElementById("downloadQrPngBtn").addEventListener("click", () => {
+        const c = document.createElement("canvas");
+        window.SimpleQR.drawToCanvas(c, getTargetUrl(), {
+          size: 1024,
+          margin: 4,
+          darkColor: "#1B0914",
+          lightColor: "#FFFFFF",
+          ecLevel: "Q"
+        });
+        const link = document.createElement("a");
+        const suffix = tableInput.value.trim() ? "-table-" + tableInput.value.trim().replace(/\s+/g, "-") : "";
+        link.download = "the-italian-box-qr" + suffix + ".png";
+        link.href = c.toDataURL("image/png");
+        link.click();
+      });
+
+      document.getElementById("downloadQrSvgBtn").addEventListener("click", () => {
+        const svg = window.SimpleQR.toSVG(getTargetUrl(), {
+          margin: 4,
+          darkColor: "#1B0914",
+          lightColor: "#FFFFFF",
+          ecLevel: "Q"
+        });
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const suffix = tableInput.value.trim() ? "-table-" + tableInput.value.trim().replace(/\s+/g, "-") : "";
+        link.download = "the-italian-box-qr" + suffix + ".svg";
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // High-res branded poster PNG export
+      document.getElementById("downloadPosterBtn").addEventListener("click", () => {
+        const W = 1200;
+        const H = 1720;
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+
+        // Plum gradient background
+        const grad = ctx.createRadialGradient(W / 2, 180, 60, W / 2, H / 2, 1100);
+        grad.addColorStop(0, "#461935");
+        grad.addColorStop(0.55, "#2b1020");
+        grad.addColorStop(1, "#1b0914");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Italian tricolor top bar
+        ctx.fillStyle = "#14532d";
+        ctx.fillRect(0, 0, W / 3, 22);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(W / 3, 0, W / 3, 22);
+        ctx.fillStyle = "#c81e1e";
+        ctx.fillRect((W / 3) * 2, 0, W / 3, 22);
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        // Logo card
+        const logoImg = document.getElementById("standeeLogoImg");
+        ctx.fillStyle = "#ffffff";
+        roundRect(W / 2 - 220, 74, 440, 260, 36);
+        ctx.fill();
+        if (logoImg.complete && logoImg.naturalWidth > 0) {
+          const ratio = Math.min(390 / logoImg.naturalWidth, 230 / logoImg.naturalHeight);
+          const lw = logoImg.naturalWidth * ratio;
+          const lh = logoImg.naturalHeight * ratio;
+          ctx.drawImage(logoImg, W / 2 - lw / 2, 74 + (260 - lh) / 2, lw, lh);
+        }
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 66px Georgia, serif";
+        ctx.fillText("SCAN TO ORDER", W / 2, 428);
+
+        ctx.fillStyle = "#f3d5e5";
+        ctx.font = "600 28px Outfit, Arial, sans-serif";
+        ctx.fillText("DIGITAL MENU  •  INSTANT WHATSAPP ORDER", W / 2, 480);
+
+        const tableVal = (tableInput.value || "").trim();
+        let qrTopY = 530;
+        if (tableVal) {
+          const label = /^\d+$/.test(tableVal)
+            ? "TABLE " + tableVal
+            : tableVal.toUpperCase();
+          ctx.fillStyle = "#fef3c7";
+          roundRect(W / 2 - 170, 512, 340, 62, 31);
+          ctx.fill();
+          ctx.fillStyle = "#78350f";
+          ctx.font = "800 30px Outfit, Arial, sans-serif";
+          ctx.fillText(label, W / 2, 553);
+          qrTopY = 605;
+        }
+
+        // White QR frame
+        const qrBoxSize = 680;
+        ctx.fillStyle = "#ffffff";
+        roundRect(W / 2 - qrBoxSize / 2, qrTopY, qrBoxSize, qrBoxSize, 42);
+        ctx.fill();
+
+        const qrTemp = document.createElement("canvas");
+        window.SimpleQR.drawToCanvas(qrTemp, getTargetUrl(), {
+          size: 610,
+          margin: 3,
+          darkColor: "#1B0914",
+          lightColor: "#FFFFFF",
+          ecLevel: "Q"
+        });
+        ctx.drawImage(qrTemp, W / 2 - qrTemp.width / 2, qrTopY + (qrBoxSize - qrTemp.height) / 2);
+
+        const textStartY = qrTopY + qrBoxSize + 75;
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 34px Outfit, Arial, sans-serif";
+        ctx.fillText("PIZZA  •  PASTA  •  COMBOS  •  MOJITOS", W / 2, textStartY);
+
+        ctx.fillStyle = "#f7eaf1";
+        ctx.font = "500 27px Outfit, Arial, sans-serif";
+        ctx.fillText("1. Scan QR   •   2. Select Items   •   3. Enter Name & Send", W / 2, textStartY + 52);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(140, H - 145);
+        ctx.lineTo(W - 140, H - 145);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 30px Outfit, Arial, sans-serif";
+        ctx.fillText("THE ITALIAN BOX  —  FEEL THE ITALIAN MAGIC!", W / 2, H - 95);
+
+        ctx.fillStyle = "#f3d5e5";
+        ctx.font = "600 26px Outfit, Arial, sans-serif";
+        ctx.fillText("WhatsApp & Party Orders: 9011965001", W / 2, H - 48);
+
+        const link = document.createElement("a");
+        const suffix = tableVal ? "-table-" + tableVal.replace(/\s+/g, "-") : "";
+        link.download = "the-italian-box-poster" + suffix + ".png";
+        link.href = c.toDataURL("image/png");
+        link.click();
+      });
+
+      renderQR();
+    })();
+  </script>
+</body>
+</html>
